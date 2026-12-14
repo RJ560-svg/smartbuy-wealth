@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智購財富 SmartBuy Wealth｜個人理財與消費資產配置</title>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#070c17',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        emerald: {
+                            450: '#10b981',
+                            550: '#059669',
+                        },
+                        gold: {
+                            300: '#fde68a',
+                            400: '#fbbf24',
+                            500: '#d4af37',
+                            600: '#b48a1e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂滑桿與捲軸樣式 */
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #cbd5e1;
+            height: 0.5rem;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #10b981;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 9999px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+        }
+        .pro-gradient {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #172554 100%);
+        }
+        .gold-text-gradient {
+            background: linear-gradient(to right, #fde68a, #d4af37, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- 1. 頂部固定導覽列 (Sticky Navbar) -->
+    <header class="sticky top-0 z-50 bg-navy-900/95 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- 品牌 Logo -->
+                <a href="#hero" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-chart-line text-white text-base"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-wide block leading-none">智購財富</span>
+                        <span class="text-[10px] text-gold-400 tracking-widest uppercase font-semibold">SmartBuy Wealth</span>
+                    </div>
+                </a>
+
+                <!-- 導覽錨點 (桌機版) -->
+                <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-300">
+                    <a href="#assessment" class="hover:text-emerald-400 transition-colors">開始評估</a>
+                    <a href="#diagnosis" class="hover:text-emerald-400 transition-colors">財務診斷</a>
+                    <a href="#free-strategy" class="hover:text-emerald-400 transition-colors">免費策略</a>
+                    <a href="#pro-strategy" class="hover:text-gold-400 transition-colors flex items-center gap-1">
+                        <i class="fa-solid fa-crown text-gold-400 text-xs"></i> Pro 增值方案
+                    </a>
+                    <a href="#pricing" class="hover:text-emerald-400 transition-colors">方案比較</a>
+                </nav>
+
+                <!-- 模擬 Pro 會員開關 (Preview Pro) -->
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-full">
+                        <span class="text-xs font-medium text-slate-300 hidden sm:inline">Preview Pro</span>
+                        <span class="text-xs font-medium text-gold-400 sm:hidden">Pro</span>
+                        <button id="navProToggle" type="button" role="switch" aria-checked="false" 
+                            class="relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-600 transition-colors duration-200 ease-in-out focus:outline-none">
+                            <span id="navProToggleDot" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. Hero 首屏區塊 -->
+    <section id="hero" class="relative overflow-hidden bg-navy-900 text-white pt-16 pb-24 lg:pt-24 lg:pb-32">
+        <!-- 背景裝飾光暈 -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-6xl pointer-events-none opacity-25">
+            <div class="absolute -top-24 -left-24 w-96 h-96 bg-emerald-500 rounded-full blur-3xl"></div>
+            <div class="absolute top-32 -right-24 w-96 h-96 bg-gold-500 rounded-full blur-3xl opacity-60"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-emerald-400 text-xs sm:text-sm font-medium mb-6 shadow-sm">
+                <i class="fa-solid fa-sparkles text-gold-400"></i>
+                <span>新一代智慧消費與資產配置引擎（新台幣計價）</span>
+            </div>
+            
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight mb-6">
+                買下想要的，<br class="sm:hidden" />同時讓<span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-200">資產持續長大</span>
+            </h1>
+            
+            <p class="max-w-2xl mx-auto text-slate-300 text-base sm:text-lg mb-10 leading-relaxed">
+                消費不該只是存款的減少。輸入您的職業、年薪與夢想清單，我們為您量身打造最佳分期現金流與進階投資增值配置，實現「以息養物」的聰明理財。
+            </p>
+
+            <!-- 流程步驟視覺化 -->
+            <div class="flex flex-wrap justify-center items-center gap-2 sm:gap-4 mb-10 text-xs sm:text-sm text-slate-300">
+                <span class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">1</span> 職業評估
+                </span>
+                <i class="fa-solid fa-arrow-right text-slate-600 text-xs"></i>
+                <span class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">2</span> 年薪健檢
+                </span>
+                <i class="fa-solid fa-arrow-right text-slate-600 text-xs"></i>
+                <span class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">3</span> 目標設定
+                </span>
+                <i class="fa-solid fa-arrow-right text-slate-600 text-xs"></i>
+                <span class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 border border-gold-500/40 text-gold-300 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center font-bold text-xs">4</span> 專屬配置
+                </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                <a href="#assessment" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-base shadow-lg shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <span>立即開始免費評估</span>
+                    <i class="fa-solid fa-arrow-down"></i>
+                </a>
+                <a href="#pro-strategy" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-semibold text-base transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-crown text-gold-400"></i>
+                    <span>預覽 Pro 增值策略</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 互動式三步驟輸入區 -->
+    <section id="assessment" class="py-16 lg:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-10 space-y-12">
+            
+            <!-- 區塊標題 -->
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="text-emerald-600 font-bold text-sm tracking-wider uppercase">Step-by-Step Assessment</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">建立您的專屬財務檔案</h2>
+                <p class="text-slate-500 text-sm sm:text-base mt-2">系統已預設一組示範數據，您可以直接修改任何項目，即時運算最適合的策略。</p>
+            </div>
+
+            <!-- 步驟一：選擇您的職業 -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-navy-900 text-white font-bold flex items-center justify-center text-sm shadow">1</div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">請問您目前的職業領域是？</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">不同職業的收入穩定度與現金流波動，將直接影響緊急預備金比例與投資風險配置。</p>
+                    </div>
+                </div>
+
+                <!-- 職業卡片網格 (JS 動態生成) -->
+                <div id="occupationGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2">
+                    <!-- 由 JavaScript 渲染 -->
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 步驟二：輸入年薪 -->
+            <div class="space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-navy-900 text-white font-bold flex items-center justify-center text-sm shadow">2</div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">您的預估年薪（新台幣）</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">包含本薪、年終獎金與固定津貼之稅後或可支配年收入。</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200/70">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+                        <div class="w-full sm:w-1/2">
+                            <label for="salaryInput" class="block text-xs font-semibold text-slate-500 mb-1.5">輸入年薪金額 (NT$)</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">NT$</span>
+                                <input type="number" id="salaryInput" min="300000" max="15000000" step="50000" value="1200000"
+                                    class="w-full pl-14 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-xl font-bold text-navy-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-4 bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-xs text-slate-500 font-medium">換算平均月薪</span>
+                            <span id="monthlySalaryDisplay" class="text-lg sm:text-xl font-extrabold text-emerald-600">NT$ 100,000</span>
+                        </div>
+                    </div>
+
+                    <!-- 年薪拉桿 -->
+                    <div class="mb-4">
+                        <input type="range" id="salarySlider" min="400000" max="5000000" step="50000" value="1200000" class="w-full">
+                        <div class="flex justify-between text-xs text-slate-400 mt-1 font-medium">
+                            <span>40萬</span>
+                            <span>150萬</span>
+                            <span>300萬</span>
+                            <span>500萬+</span>
+                        </div>
+                    </div>
+
+                    <!-- 快速金額標籤 -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <span class="text-xs text-slate-500 font-medium mr-1">快速選擇：</span>
+                        <button type="button" data-salary="600000" class="quick-salary-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 transition">60萬</button>
+                        <button type="button" data-salary="1000000" class="quick-salary-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 transition">100萬</button>
+                        <button type="button" data-salary="1500000" class="quick-salary-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 transition">150萬</button>
+                        <button type="button" data-salary="2500000" class="quick-salary-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 transition">250萬</button>
+                        <button type="button" data-salary="4000000" class="quick-salary-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 transition">400萬</button>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 步驟三：輸入想購入的東西 -->
+            <div class="space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-navy-900 text-white font-bold flex items-center justify-center text-sm shadow">3</div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">您想購入的目標商品或夢想</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">輸入物品名稱、總價與預計購入時間，讓我們為您規劃最佳資金路徑。</p>
+                    </div>
+                </div>
+
+                <!-- 快速範例標籤 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500 font-medium">熱門範例：</span>
+                    <button type="button" data-item="iPhone 17 Pro" data-price="45000" data-months="6" class="quick-item-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📱 iPhone 17 Pro (4.5萬)</button>
+                    <button type="button" data-item="日本奢華旅遊" data-price="100000" data-months="6" class="quick-item-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">✈️ 日本奢華旅遊 (10萬)</button>
+                    <button type="button" data-item="重機 / 代步汽車" data-price="800000" data-months="24" class="quick-item-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">🚗 重機/汽車 (80萬)</button>
+                    <button type="button" data-item="買房頭期款" data-price="2500000" data-months="60" class="quick-item-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">🏠 買房頭期款 (250萬)</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <div>
+                        <label for="itemNameInput" class="block text-xs font-semibold text-slate-600 mb-1.5">想購入的物品名稱</label>
+                        <input type="text" id="itemNameInput" value="重機 / 代步汽車" placeholder="例如：MacBook Pro、歐洲旅遊"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base font-semibold text-navy-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="itemPriceInput" class="block text-xs font-semibold text-slate-600 mb-1.5">商品總金額 (NT$)</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">NT$</span>
+                            <input type="number" id="itemPriceInput" min="1000" max="50000000" step="1000" value="800000"
+                                class="w-full pl-13 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-base font-bold text-navy-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" style="padding-left: 3.25rem;">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="timeframeSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">預計購入時間</label>
+                        <select id="timeframeSelect" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base font-semibold text-navy-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition cursor-pointer">
+                            <option value="3">3 個月後</option>
+                            <option value="6">6 個月後</option>
+                            <option value="12">1 年後</option>
+                            <option value="24" selected>2 年後</option>
+                            <option value="36">3 年後</option>
+                            <option value="60">5 年後</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 生成按鈕 -->
+            <div class="pt-4 text-center">
+                <button id="calculateBtn" type="button" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-navy-900 via-slate-800 to-navy-900 hover:from-emerald-600 hover:to-emerald-500 text-white font-bold text-lg shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-3 mx-auto">
+                    <i class="fa-solid fa-wand-magic-sparkles text-gold-400"></i>
+                    <span>生成專屬理財與資產分配策略</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 財務負擔度即時診斷區 -->
+    <section id="diagnosis" class="py-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+            <div>
+                <span class="text-emerald-600 font-bold text-xs tracking-wider uppercase">Financial Health Check</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">財務負擔度即時診斷</h2>
+            </div>
+            <p class="text-sm text-slate-500">分析目標：<span id="diagSummaryText" class="font-bold text-navy-900">重機 / 代步汽車 (NT$ 800,000)</span></p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- 指標 1：商品佔年薪比例 -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-semibold text-slate-500">商品佔年薪比例</span>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="diagRatio" class="text-3xl font-black text-navy-900">66.7%</span>
+                    <span class="text-xs text-slate-400">of 年薪</span>
+                </div>
+                <p id="diagRatioDesc" class="text-xs text-slate-500 mt-2">約等同於您 8.0 個月的完整薪資收入。</p>
+            </div>
+
+            <!-- 指標 2：月收支壓力等級 -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-semibold text-slate-500">預估月收支壓力</span>
+                    <div id="diagPressureIconBg" class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="diagPressureBadge" class="px-3 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-800">適中偏高</span>
+                    <span id="diagMonthlyNeed" class="text-sm font-bold text-navy-900">月存 NT$ 33,333</span>
+                </div>
+                <p id="diagPressureDesc" class="text-xs text-slate-500 mt-2.5">若在期限內純儲蓄，將佔每月收入的 33.3%。</p>
+            </div>
+
+            <!-- 指標 3：職業風險屬性 -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-semibold text-slate-500">職業風險與現金流屬性</span>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="diagOccName" class="text-xl font-extrabold text-navy-900">科技 / 工程師</span>
+                    <span id="diagOccTag" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">高穩定・積極成長</span>
+                </div>
+                <p id="diagOccDesc" class="text-xs text-slate-500 mt-2">具備高儲蓄率與穩定薪資，適合搭配成長型標的加速達標。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 免費版策略區 (Free — 基礎消費與分期分配) -->
+    <section id="free-strategy" class="py-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+            <!-- 區塊頂部標示 -->
+            <div class="bg-slate-900 text-white px-6 sm:px-10 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-check-circle"></i> 免費版策略 (FREE)
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">基礎消費分期與月薪分配建議</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-md">
+                    透過 0 利率分期壓力測試與經典 631 / 50-30-20 法則，確保您在購買目標商品的同時，不影響基本生活品質。
+                </p>
+            </div>
+
+            <div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- 左側：分期付款最佳化建議 (佔 7 欄) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i class="fa-regular fa-credit-card text-emerald-600"></i>
+                            0 利率分期付款壓力評估表
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">以單筆商品分期還款佔月薪比例評估（建議單筆分期不超過月薪 20%）。</p>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                    <th class="py-3.5 px-4 font-bold">分期期數</th>
+                                    <th class="py-3.5 px-4 font-bold">每期應繳金額</th>
+                                    <th class="py-3.5 px-4 font-bold">佔月薪比例</th>
+                                    <th class="py-3.5 px-4 font-bold text-center">推薦燈號</th>
+                                </tr>
+                            </thead>
+                            <tbody id="installmentTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- 由 JavaScript 動態填入 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分期 vs 先存後買 現金流比較卡片 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <h4 class="text-sm font-bold text-navy-900 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-arrows-left-right text-emerald-600"></i>
+                            「0 利率分期」 vs 「先存後買」決策建議
+                        </h4>
+                        <p id="cashflowAdviceText" class="text-sm text-slate-600 leading-relaxed">
+                            <!-- 由 JS 動態填入 -->
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右側：基礎月薪分配圖表 (佔 5 欄) -->
+                <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-6 border border-slate-200/80 flex flex-col items-center">
+                    <h3 class="text-lg font-bold text-navy-900 mb-1 text-center">建議月薪基礎分配</h3>
+                    <p id="freeRuleSubtitle" class="text-xs text-slate-500 mb-4 text-center">依您的職業與目標動態調整（生活 / 目標購物 / 預備金）</p>
+                    
+                    <div class="w-full max-w-[240px] h-[240px] relative">
+                        <canvas id="freeAllocationChart"></canvas>
+                    </div>
+
+                    <!-- 圖表下方明細 -->
+                    <div id="freeAllocationLegend" class="w-full mt-5 space-y-2.5 text-sm">
+                        <!-- 由 JS 動態填入 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. 付費版策略區 (Pro — 增值型資產配置) -->
+    <section id="pro-strategy" class="py-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="pro-gradient rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden relative text-white">
+            <!-- 區塊頂部標示 -->
+            <div class="px-6 sm:px-10 py-7 border-b border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/30 text-gold-300 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-crown"></i> 付費版 Pro 尊榮策略
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">增值型資產配置：ETF・股票・黃金・不動產</h2>
+                </div>
+                <div class="text-right hidden sm:block">
+                    <span class="text-xs text-slate-400 block">預期投資組合年化報酬率</span>
+                    <span id="proExpectedReturn" class="text-2xl font-black gold-text-gradient">7.8% / 年</span>
+                </div>
+            </div>
+
+            <!-- 內容主體（包含可切換的毛玻璃鎖定遮罩） -->
+            <div class="relative p-6 sm:p-10">
+                
+                <!-- 毛玻璃鎖定遮罩 (Paywall Preview) -->
+                <div id="proPaywallOverlay" class="absolute inset-0 z-20 bg-navy-950/60 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center transition-all duration-500">
+                    <div class="max-w-md bg-navy-900/95 border border-gold-500/40 rounded-3xl p-8 shadow-2xl">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-300 to-gold-600 text-navy-950 flex items-center justify-center text-2xl mx-auto mb-5 shadow-lg shadow-gold-500/20">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-white mb-2">解鎖 Pro 增值資產配置引擎</h3>
+                        <p class="text-sm text-slate-300 mb-6 leading-relaxed">
+                            別讓通膨吃掉您的存款！查看專屬的 <strong class="text-gold-300">ETF、成長股、黃金避險與不動產 REITs</strong> 動態比例，並試算「以息養物」能幫您省下多少購車/購屋資金。
+                        </p>
+                        <button id="unlockProPreviewBtn" type="button" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-navy-950 font-extrabold text-base shadow-lg shadow-gold-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-unlock-keyhole"></i>
+                            <span>解鎖預覽 Pro 策略（第一版測試用）</span>
+                        </button>
+                        <p class="text-[11px] text-slate-400 mt-3">亦可透過右上角「Preview Pro」開關隨時切換檢視</p>
+                    </div>
+                </div>
+
+                <!-- Pro 實際內容區 -->
+                <div id="proContentArea" class="space-y-8 select-none transition-all duration-500">
+                    
+                    <!-- 以息養物核心亮點數據 -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5">
+                            <span class="text-xs text-slate-400 font-medium">透過 Pro 配置預估投資獲利</span>
+                            <div id="proEstProfit" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">+NT$ 64,200</div>
+                            <p class="text-xs text-slate-400 mt-1">相當於直接為您的目標商品打折</p>
+                        </div>
+                        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5">
+                            <span class="text-xs text-slate-400 font-medium">以息養物・實質省下購置成本</span>
+                            <div id="proDiscountPct" class="text-2xl sm:text-3xl font-black text-gold-400 mt-1">8.0% OFF</div>
+                            <p id="proSavedMonthly" class="text-xs text-slate-400 mt-1">每月投入可減少約 NT$ 2,480</p>
+                        </div>
+                        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5">
+                            <span class="text-xs text-slate-400 font-medium">資產配置風格定位</span>
+                            <div id="proStrategyStyle" class="text-xl sm:text-2xl font-black text-white mt-1">積極成長型配置</div>
+                            <p id="proReturnMobile" class="text-xs text-gold-300 mt-1">預估年化報酬率：7.8%</p>
+                        </div>
+                    </div>
+
+                    <!-- 圖表雙欄區 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <!-- 左側：動態增值資產配置甜甜圈圖 (5 欄) -->
+                        <div class="lg:col-span-5 bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 flex flex-col">
+                            <h3 class="text-lg font-bold text-white mb-1">四大增值資產動態配置</h3>
+                            <p class="text-xs text-slate-400 mb-5">依職業穩定度、年薪與目標期長自動權重最佳化</p>
+                            
+                            <div class="w-full max-w-[230px] h-[230px] mx-auto relative mb-5">
+                                <canvas id="proAllocationChart"></canvas>
+                            </div>
+
+                            <div id="proAllocationList" class="space-y-3 text-sm mt-auto">
+                                <!-- 由 JS 動態填入 -->
+                            </div>
+                        </div>
+
+                        <!-- 右側：複利增值 vs 單純儲蓄成長曲線 (7 欄) -->
+                        <div class="lg:col-span-7 bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 flex flex-col">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">複利增值 vs 單純現金儲蓄曲線</h3>
+                                    <p class="text-xs text-slate-400">比較相同每月投入金額在目標期間內的累積資產差異</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                                    <i class="fa-solid fa-arrow-trend-up"></i> 複利加速達標
+                                </span>
+                            </div>
+
+                            <div class="w-full h-[280px] sm:h-[320px] relative flex-grow">
+                                <canvas id="proGrowthChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 職業專屬進階理財心法 -->
+                    <div class="bg-gradient-to-r from-slate-800/90 to-slate-800/50 border border-gold-500/30 rounded-2xl p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center flex-shrink-0 text-xl mt-0.5">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <div>
+                                <h4 id="proOccAdviceTitle" class="text-base sm:text-lg font-bold text-gold-300 mb-1.5">科技 / 工程師專屬進階理財心法</h4>
+                                <p id="proOccAdviceBody" class="text-sm text-slate-300 leading-relaxed">
+                                    <!-- 由 JS 動態填入 -->
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. 免費版 vs 付費版方案比較表 -->
+    <section id="pricing" class="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-emerald-600 font-bold text-xs tracking-wider uppercase">Pricing Plans</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">選擇適合您的理財規劃方案</h2>
+            <p class="text-slate-500 text-sm sm:text-base mt-2">從基礎消費控制到全方位資產增值，隨時隨地為您的每一次消費把關。</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+            <!-- 免費版卡片 -->
+            <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col">
+                <div class="mb-6">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">基礎入門</span>
+                    <h3 class="text-2xl font-extrabold text-navy-900 mt-3">免費版 Free</h3>
+                    <div class="mt-4 flex items-baseline gap-1">
+                        <span class="text-4xl font-black text-navy-900">NT$ 0</span>
+                        <span class="text-slate-500 text-sm">/ 永久免費</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-2">適合日常消費評估與基礎儲蓄分期規劃。</p>
+                </div>
+
+                <ul class="space-y-3.5 text-sm text-slate-700 mb-8 flex-grow">
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-500"></i> 職業與年薪財務負擔度即時診斷</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-500"></i> 0 利率分期（3/6/12/24期）紅黃綠燈評估</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-500"></i> 基礎月薪分配比例圖表（631 / 50-30-20）</li>
+                    <li class="flex items-center gap-3 text-slate-400"><i class="fa-solid fa-xmark"></i> ETF / 股票 / 黃金 / 不動產動態配置</li>
+                    <li class="flex items-center gap-3 text-slate-400"><i class="fa-solid fa-xmark"></i> 複利增值與「以息養物」試算曲線</li>
+                    <li class="flex items-center gap-3 text-slate-400"><i class="fa-solid fa-xmark"></i> 職業專屬進階資產槓桿與避險心法</li>
+                </ul>
+
+                <a href="#assessment" class="w-full py-3.5 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-center transition">
+                    目前使用中・開始試算
+                </a>
+            </div>
+
+            <!-- Pro 付費版卡片 -->
+            <div class="bg-navy-900 text-white rounded-3xl p-8 border-2 border-gold-500/60 shadow-2xl relative flex flex-col">
+                <div class="absolute -top-3.5 right-8 bg-gradient-to-r from-gold-400 to-gold-500 text-navy-950 text-xs font-extrabold px-4 py-1 rounded-full shadow">
+                    最受歡迎・資產加速
+                </div>
+                <div class="mb-6">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-gold-500/20 text-gold-300">尊榮進階</span>
+                    <h3 class="text-2xl font-extrabold text-white mt-3">智購 Pro 會員</h3>
+                    <div class="mt-4 flex items-baseline gap-1">
+                        <span class="text-4xl font-black gold-text-gradient">NT$ 299</span>
+                        <span class="text-slate-400 text-sm">/ 月（隨時可取消）</span>
+                    </div>
+                    <p class="text-sm text-slate-300 mt-2">適合想透過投資獲利補貼消費、同步累積財富的您。</p>
+                </div>
+
+                <ul class="space-y-3.5 text-sm text-slate-200 mb-8 flex-grow">
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-gold-400"></i> 包含所有免費版基礎診斷與分期功能</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-gold-400"></i> <strong>市值/高股息 ETF</strong>（0050/VOO/00878）配置</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-gold-400"></i> <strong>成長型股票與黃金避險</strong>動態權重計算</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-gold-400"></i> <strong>不動產頭期款與 REITs</strong> 現金流規劃</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-gold-400"></i> 互動式複利成長曲線與「以息養物」省錢試算</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-gold-400"></i> 八大職業專屬進階資產配置心法</li>
+                </ul>
+
+                <button id="openUpgradeModalBtn" type="button" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-navy-950 font-extrabold text-center shadow-lg shadow-gold-500/20 transition transform hover:-translate-y-0.5">
+                    立即升級 Pro 尊榮方案
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. 頁尾與免責聲明 -->
+    <footer class="bg-navy-950 text-slate-400 py-12 border-t border-slate-800 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6 pb-8 border-b border-slate-800/80">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-chart-line text-sm"></i>
+                    </div>
+                    <span class="font-bold text-white text-lg">智購財富 SmartBuy Wealth</span>
+                </div>
+                <div class="flex gap-6 text-sm">
+                    <a href="#assessment" class="hover:text-white transition">開始評估</a>
+                    <a href="#free-strategy" class="hover:text-white transition">免費策略</a>
+                    <a href="#pro-strategy" class="hover:text-white transition">Pro 方案</a>
+                    <a href="#pricing" class="hover:text-white transition">方案比較</a>
+                </div>
+            </div>
+            <div class="pt-8 text-xs text-slate-500 leading-relaxed flex flex-col md:flex-row justify-between gap-4">
+                <p class="max-w-3xl">
+                    <strong>免責聲明：</strong>本網站「智購財富 SmartBuy Wealth」提供之所有財務試算、分期建議、ETF／股票／黃金／不動產資產配置比例與預估年化報酬率，均係依據歷史市場經驗與一般理財模型模擬計算，僅供個人理財規劃與教育參考，不構成任何形式之投資建議或獲利保證。投資一定有風險，申購前應審慎評估自身風險承受能力。
+                </p>
+                <p class="whitespace-nowrap">&copy; 2026 SmartBuy Wealth. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 互動式模擬訂閱視窗 (Modal) -->
+    <div id="upgradeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative transform transition-all">
+            <button id="closeModalBtn" type="button" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="w-12 h-12 rounded-2xl bg-gold-100 text-gold-600 flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-navy-900">升級智購 Pro 尊榮會員</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-5">目前為第一版展示原型，點擊下方按鈕即可免費模擬開通 Pro 權限，立即體驗所有進階圖表與配置。</p>
+            
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-6 flex justify-between items-center">
+                <div>
+                    <span class="text-xs font-bold text-slate-500 block">月繳方案（模擬展示）</span>
+                    <span class="text-base font-extrabold text-navy-900">智購 Pro 全功能解鎖</span>
+                </div>
+                <span class="text-lg font-black text-emerald-600">NT$ 299/月</span>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button id="confirmMockProBtn" type="button" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-emerald-600 text-white font-bold transition shadow-md">
+                    確認開通（立即解鎖 Pro 預覽）
+                </button>
+                <button id="cancelModalBtn" type="button" class="w-full py-2.5 rounded-xl text-slate-500 hover:bg-slate-100 text-sm font-semibold transition">
+                    稍後再說
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 輕量提示吐司 (Toast) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-navy-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage" class="text-sm font-medium">已更新您的專屬理財策略！</span>
+    </div>
+
+    <!-- 核心邏輯 JavaScript -->
+    <script>
+        // ==========================================
+        // 1. 職業資料庫與基礎參數設定
+        // ==========================================
+        const OCCUPATIONS = [
+            {
+                id: 'tech',
+                name: '科技 / 工程師',
+                icon: 'fa-microchip',
+                stability: '高穩定',
+                riskTag: '積極成長',
+                badgeClass: 'bg-emerald-100 text-emerald-700',
+                desc: '薪資成長性佳且現金流穩定，適合提高市值型 ETF 與成長股比重，加速複利滾存。',
+                freeRule: { living: 50, goal: 30, emergency: 20, label: '50/30/20 成長法則' },
+                baseWeights: { etf: 45, stock: 30, gold: 10, realEstate: 15 },
+                proAdvice: '科技業具備高薪與分紅優勢，但須注意「人力資本與科技股高度連動」的風險。建議透過全球市值型 ETF（如 VOO/VT）分散單一產業風險，並將年度分紅的 40% 投入高股息或 REITs 建立穩健被動現金流，讓獎金與股息共同為您的消費買單。'
+            },
+            {
+                id: 'finance',
+                name: '金融 / 會計',
+                icon: 'fa-landmark',
+                stability: '高穩定',
+                riskTag: '穩健成長',
+                badgeClass: 'bg-blue-100 text-blue-700',
+                desc: '對數字敏感且收入規律，適合均衡配置市值 ETF、金融/藍籌股與適度黃金避險。',
+                freeRule: { living: 55, goal: 25, emergency: 20, label: '55/25/20 均衡法則' },
+                baseWeights: { etf: 45, stock: 25, gold: 15, realEstate: 15 },
+                proAdvice: '金融與會計從業人員擅長風險控管，建議採「核心-衛星」策略：以大盤與高股息 ETF 作為核心現金流，搭配黃金 ETF 對沖利率循環波動，並善用低利信貸或房貸理財型額度進行穩健套利。'
+            },
+            {
+                id: 'medical',
+                name: '醫療 / 生技',
+                icon: 'fa-stethoscope',
+                stability: '極高穩定',
+                riskTag: '穩健防禦',
+                badgeClass: 'bg-teal-100 text-teal-700',
+                desc: '抗景氣循環能力極強、現金流穩定，非常適合長期定期定額與不動產資產累積。',
+                freeRule: { living: 50, goal: 30, emergency: 20, label: '50/30/20 穩健法則' },
+                baseWeights: { etf: 40, stock: 20, gold: 15, realEstate: 25 },
+                proAdvice: '醫療產業工作繁忙但收入極具防禦性，最忌諱花時間頻繁盯盤。建議將資金自動化定期定額投入大盤 ETF 與不動產 REITs，高年薪族群更可優先規劃置產，善用銀行給予醫療人員的優質房貸條件放大資產。'
+            },
+            {
+                id: 'public',
+                name: '軍公教',
+                icon: 'fa-shield-halved',
+                stability: '極高穩定',
+                riskTag: '保守穩健',
+                badgeClass: 'bg-indigo-100 text-indigo-700',
+                desc: '鐵飯碗收入幾乎無中斷風險，緊急預備金需求較低，可將更多資金投入穩健配息 ETF。',
+                freeRule: { living: 55, goal: 30, emergency: 15, label: '55/30/15 安心法則' },
+                baseWeights: { etf: 50, stock: 15, gold: 20, realEstate: 15 },
+                proAdvice: '軍公教擁有全市場最穩定的現金流與退休保障，您的「工作本身就像一張高評級債券」。因此投資組合不需過度保守，建議以高股息與市值型 ETF 為主力，搭配 20% 黃金抗通膨，穩步累積購屋或換車基金。'
+            },
+            {
+                id: 'freelance',
+                name: '設計 / 接案自由業',
+                icon: 'fa-pen-nib',
+                stability: '收入波動',
+                riskTag: '現金流優先',
+                badgeClass: 'bg-amber-100 text-amber-800',
+                desc: '案源與收款期具波動性，首要建立 6 個月以上緊急預備金，投資以高流動性與避險為主。',
+                freeRule: { living: 50, goal: 20, emergency: 30, label: '50/20/30 防禦法則' },
+                baseWeights: { etf: 50, stock: 15, gold: 25, realEstate: 10 },
+                proAdvice: '自由工作者切忌過度依賴高額分期付款！建議先透過高流動性的月配息 ETF 與黃金存摺建立「淡季緩衝池」，將旺季超額收入的 50% 轉入增值資產，等被動股息穩定後再購入非必要奢侈品。'
+            },
+            {
+                id: 'sales',
+                name: '業務 / 行銷',
+                icon: 'fa-bullhorn',
+                stability: '中高波動',
+                riskTag: '積極配置',
+                badgeClass: 'bg-orange-100 text-orange-800',
+                desc: '底薪搭配高額業績獎金，建議日常開銷以底薪支應，獎金全數導入投資加速達標。',
+                freeRule: { living: 55, goal: 20, emergency: 25, label: '55/20/25 獎金分離法則' },
+                baseWeights: { etf: 40, stock: 30, gold: 15, realEstate: 15 },
+                proAdvice: '業務人員的財富爆發力來自「業績獎金」。建議嚴格執行底薪過生活、獎金做投資的紀律，將每季獎金按比例投入成長股與市值 ETF，既能避免獎金瞬間花光，又能快速滾出目標商品的購置基金。'
+            },
+            {
+                id: 'service',
+                name: '服務 / 餐飲',
+                icon: 'fa-utensils',
+                stability: '中等穩定',
+                riskTag: '穩健累積',
+                badgeClass: 'bg-rose-100 text-rose-700',
+                desc: '重視穩健儲蓄與控制固定支出，建議透過小額零股與 ETF 定期定額無痛累積第一桶金。',
+                freeRule: { living: 60, goal: 20, emergency: 20, label: '60/20/20 踏實法則' },
+                baseWeights: { etf: 55, stock: 15, gold: 20, realEstate: 10 },
+                proAdvice: '在薪資成長較平緩的階段，「紀律定期定額」是最強的武器。建議每月發薪日當天自動扣款買入大盤 ETF 與黃金存摺，避免過度使用超過 12 期的消費分期，讓時間複利為您分擔大額消費壓力。'
+            },
+            {
+                id: 'business',
+                name: '企業主 / 自營商',
+                icon: 'fa-building',
+                stability: '高波動高潛力',
+                riskTag: '資產防禦與槓桿',
+                badgeClass: 'bg-purple-100 text-purple-700',
+                desc: '須做好「公司與個人資產隔離」，強化不動產、黃金與多元 ETF 配置以分散經營風險。',
+                freeRule: { living: 45, goal: 25, emergency: 30, label: '45/25/30 隔離防禦法則' },
+                baseWeights: { etf: 30, stock: 20, gold: 20, realEstate: 30 },
+                proAdvice: '企業主最大的風險是將所有身家壓在自家事業上。建議定期將企業盈餘轉出至個人名下的不動產、REITs 與實體/紙黃金，建立獨立於本業之外的「安全堡壘」，並善用資產質押或低利融資優化大額消費的資金效率。'
+            }
+        ];
+
+        // 應用程式狀態
+        let state = {
+            occupationId: 'tech',
+            annualSalary: 1200000,
+            itemName: '重機 / 代步汽車',
+            itemPrice: 800000,
+            months: 24,
+            isProUnlocked: false
+        };
+
+        // Chart.js 實例儲存
+        let freeChartInstance = null;
+        let proAllocChartInstance = null;
+        let proGrowthChartInstance = null;
+
+        // ==========================================
+        // 2. 工具函式
+        // ==========================================
+        function formatTWD(num) {
+            return 'NT$ ' + Math.round(num).toLocaleString('zh-TW');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 3. 渲染職業卡片
+        // ==========================================
+        function renderOccupationCards() {
+            const grid = document.getElementById('occupationGrid');
+            grid.innerHTML = '';
+
+            OCCUPATIONS.forEach(occ => {
+                const isSelected = occ.id === state.occupationId;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between gap-2 relative overflow-hidden ${
+                    isSelected 
+                    ? 'border-emerald-500 bg-emerald-50/60 shadow-md ring-2 ring-emerald-500/20' 
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base ${isSelected ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'}">
+                            <i class="fa-solid ${occ.icon}"></i>
+                        </div>
+                        ${isSelected ? '<i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>' : ''}
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm sm:text-base text-navy-900">${occ.name}</div>
+                        <div class="flex flex-wrap gap-1 mt-1.5">
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-700">${occ.stability}</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${occ.badgeClass}">${occ.riskTag}</span>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    state.occupationId = occ.id;
+                    renderOccupationCards();
+                    updateAllCalculations();
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 4. 核心計算與畫面更新引擎
+        // ==========================================
+        function updateAllCalculations() {
+            const occ = OCCUPATIONS.find(o => o.id === state.occupationId) || OCCUPATIONS[0];
+            const monthlySalary = state.annualSalary / 12;
+            const monthlyNeedCash = state.itemPrice / state.months;
+            const salaryRatio = (state.itemPrice / state.annualSalary) * 100;
+            const monthlyNeedRatio = (monthlyNeedCash / monthlySalary) * 100;
+
+            // 更新月薪顯示
+            document.getElementById('monthlySalaryDisplay').textContent = formatTWD(monthlySalary);
+
+            // --- A. 更新財務負擔度即時診斷區 ---
+            document.getElementById('diagSummaryText').textContent = `${state.itemName || '目標商品'} (${formatTWD(state.itemPrice)}・${state.months}個月)`;
+            document.getElementById('diagRatio').textContent = salaryRatio.toFixed(1) + '%';
+            document.getElementById('diagRatioDesc').textContent = `約等同於您 ${(state.itemPrice / monthlySalary).toFixed(1)} 個月的完整薪資收入。`;
+            document.getElementById('diagMonthlyNeed').textContent = `月存 ${formatTWD(monthlyNeedCash)}`;
+            document.getElementById('diagPressureDesc').textContent = `若在 ${state.months} 個月內純儲蓄，將佔每月收入的 ${monthlyNeedRatio.toFixed(1)}%。`;
+
+            const badge = document.getElementById('diagPressureBadge');
+            const iconBg = document.getElementById('diagPressureIconBg');
+            if (monthlyNeedRatio <= 15) {
+                badge.textContent = '輕鬆無壓';
+                badge.className = 'px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800';
+                iconBg.className = 'w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center';
+            } else if (monthlyNeedRatio <= 30) {
+                badge.textContent = '適中可控';
+                badge.className = 'px-3 py-1 rounded-full text-sm font-bold bg-blue-100 text-blue-800';
+                iconBg.className = 'w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center';
+            } else if (monthlyNeedRatio <= 50) {
+                badge.textContent = '壓力偏高';
+                badge.className = 'px-3 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-800';
+                iconBg.className = 'w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center';
+            } else {
+                badge.textContent = '高風險警訊';
+                badge.className = 'px-3 py-1 rounded-full text-sm font-bold bg-rose-100 text-rose-800';
+                iconBg.className = 'w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center';
+            }
+
+            document.getElementById('diagOccName').textContent = occ.name;
+            document.getElementById('diagOccTag').textContent = `${occ.stability}・${occ.riskTag}`;
+            document.getElementById('diagOccTag').className = `px-2.5 py-0.5 rounded-md text-xs font-semibold ${occ.badgeClass}`;
+            document.getElementById('diagOccDesc').textContent = occ.desc;
+
+            // --- B. 更新免費版策略區 (分期表格 & 基礎月薪圖表) ---
+            renderInstallmentTable(monthlySalary);
+            renderFreeChart(occ, monthlySalary);
+
+            // --- C. 更新付費版 Pro 策略區 (動態權重 & 複利曲線) ---
+            renderProSection(occ, monthlySalary, monthlyNeedCash);
+        }
+
+        function renderInstallmentTable(monthlySalary) {
+            const terms = [3, 6, 12, 24];
+            const tbody = document.getElementById('installmentTableBody');
+            tbody.innerHTML = '';
+
+            let bestTerm = null;
+
+            terms.forEach(term => {
+                const monthlyPay = state.itemPrice / term;
+                const pct = (monthlyPay / monthlySalary) * 100;
+                let statusHtml = '';
+
+                if (pct <= 15) {
+                    statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> 綠燈推薦</span>';
+                    if (!bestTerm) bestTerm = term;
+                } else if (pct <= 28) {
+                    statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-500"></span> 黃燈留意</span>';
+                } else {
+                    statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700"><span class="w-2 h-2 rounded-full bg-rose-500"></span> 紅燈過重</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-bold text-navy-900">${term} 期 (0利率)</td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-700">${formatTWD(monthlyPay)} / 月</td>
+                    <td class="py-3.5 px-4 font-medium ${pct > 28 ? 'text-rose-600 font-bold' : 'text-slate-600'}">${pct.toFixed(1)}%</td>
+                    <td class="py-3.5 px-4 text-center">${statusHtml}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // 更新現金流建議文案
+            const adviceEl = document.getElementById('cashflowAdviceText');
+            if (state.itemPrice / monthlySalary <= 1.5) {
+                adviceEl.innerHTML = `此商品金額相對您的月薪較輕鬆。若商家提供 <strong>0 利率 ${bestTerm || 6} 期分期</strong>，建議優先使用分期保留手邊現金流，並將原定一次付清的資金轉入高利活存或 Pro 投資組合賺取息差。`;
+            } else if (state.itemPrice / monthlySalary <= 6) {
+                adviceEl.innerHTML = `此為中大型消費，建議採 <strong>「先存 50% 頭期 + 剩餘 12~24 期 0 利率分期」</strong> 的混合策略，避免單月還款吃掉生活品質。若想進一步降低負擔，強烈建議參考下方 Pro 增值配置。`;
+            } else {
+                adviceEl.innerHTML = `此為大型資產目標（超過半年薪資），<strong>不建議單純使用短期消費分期</strong>。建議拉長準備期並採取「先存後買＋資產增值」策略，透過複利累積頭期款，再搭配低利專案貸款。`;
+            }
+        }
+
+        function renderFreeChart(occ, monthlySalary) {
+            document.getElementById('freeRuleSubtitle').textContent = `套用 ${occ.freeRule.label}（依「${occ.name}」調整）`;
+
+            const livingAmt = monthlySalary * (occ.freeRule.living / 100);
+            const goalAmt = monthlySalary * (occ.freeRule.goal / 100);
+            const emergencyAmt = monthlySalary * (occ.freeRule.emergency / 100);
+
+            const ctx = document.getElementById('freeAllocationChart').getContext('2d');
+            if (freeChartInstance) freeChartInstance.destroy();
+
+            freeChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['日常必要開銷', '目標購物儲蓄/分期', '緊急預備金'],
+                    datasets: [{
+                        data: [occ.freeRule.living, occ.freeRule.goal, occ.freeRule.emergency],
+                        backgroundColor: ['#0f172a', '#10b981', '#94a3b8'],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ${ctx.raw}%`
+                            }
+                        }
+                    }
+                }
+            });
+
+            const legendEl = document.getElementById('freeAllocationLegend');
+            legendEl.innerHTML = `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200/70">
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-navy-900"></span><span class="text-slate-600 font-medium">日常必要開銷 (${occ.freeRule.living}%)</span></div>
+                    <span class="font-bold text-navy-900">${formatTWD(livingAmt)}</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-emerald-200">
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span class="text-emerald-800 font-semibold">目標購物/分期 (${occ.freeRule.goal}%)</span></div>
+                    <span class="font-bold text-emerald-600">${formatTWD(goalAmt)}</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200/70">
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-400"></span><span class="text-slate-600 font-medium">緊急預備金 (${occ.freeRule.emergency}%)</span></div>
+                    <span class="font-bold text-navy-900">${formatTWD(emergencyAmt)}</span>
+                </div>
+            `;
+        }
+
+        function renderProSection(occ, monthlySalary, monthlyNeedCash) {
+            // 1. 動態調整四大資產權重
+            let w = { ...occ.baseWeights };
+
+            // 若年薪高 (>=200萬) 或 目標金額大 (>=150萬)，提高不動產/REITs比例
+            if (state.annualSalary >= 2000000 || state.itemPrice >= 1500000) {
+                w.realEstate += 10;
+                w.etf -= 5;
+                w.stock -= 5;
+            }
+            // 若購入時間很短 (<= 6 個月)，降低波動大的成長股，提高黃金與防禦型 ETF
+            if (state.months <= 6) {
+                w.gold += 10;
+                w.etf += 5;
+                w.stock = Math.max(5, w.stock - 15);
+            }
+
+            // 正規化總和為 100%
+            const sum = w.etf + w.stock + w.gold + w.realEstate;
+            w.etf = Math.round((w.etf / sum) * 100);
+            w.stock = Math.round((w.stock / sum) * 100);
+            w.gold = Math.round((w.gold / sum) * 100);
+            w.realEstate = 100 - w.etf - w.stock - w.gold;
+
+            // 2. 計算預期年化報酬率 (假設: ETF 7.5%, 成長股 10.5%, 黃金 5.0%, 不動產/REITs 6.0%)
+            const expectedAnnualRate = (w.etf * 0.075 + w.stock * 0.105 + w.gold * 0.05 + w.realEstate * 0.06) / 100;
+            const monthlyRate = expectedAnnualRate / 12;
+
+            // 3. 計算複利成長曲線 (每月投入相同的 monthlyNeedCash)
+            const labels = [];
+            const cashData = [];
+            const proData = [];
+            let currentProBalance = 0;
+
+            for (let m = 0; m <= state.months; m++) {
+                if (m === 0) {
+                    labels.push('起點');
+                    cashData.push(0);
+                    proData.push(0);
+                } else {
+                    currentProBalance = (currentProBalance + monthlyNeedCash) * (1 + monthlyRate);
+                    labels.push(m % 12 === 0 ? `第${m/12}年` : `${m}個月`);
+                    cashData.push(Math.round(monthlyNeedCash * m));
+                    proData.push(Math.round(currentProBalance));
+                }
+            }
+
+            const finalProValue = proData[proData.length - 1];
+            const estProfit = Math.max(0, finalProValue - state.itemPrice);
+            const discountPct = (estProfit / state.itemPrice) * 100;
+            
+            // 計算若要剛好達到 itemPrice，透過投資每月可少存多少
+            const annuityFactor = (Math.pow(1 + monthlyRate, state.months) - 1) / monthlyRate;
+            const requiredInvestMonthly = state.itemPrice / (annuityFactor * (1 + monthlyRate));
+            const savedMonthly = Math.max(0, monthlyNeedCash - requiredInvestMonthly);
+
+            // 更新 Pro 亮點數據
+            document.getElementById('proExpectedReturn').textContent = (expectedAnnualRate * 100).toFixed(1) + '% / 年';
+            document.getElementById('proReturnMobile').textContent = `預估年化報酬率：${(expectedAnnualRate * 100).toFixed(1)}%`;
+            document.getElementById('proEstProfit').textContent = '+' + formatTWD(estProfit);
+            document.getElementById('proDiscountPct').textContent = discountPct.toFixed(1) + '% OFF';
+            document.getElementById('proSavedMonthly').textContent = `若以息養物，每月可少存約 ${formatTWD(savedMonthly)}`;
+            document.getElementById('proStrategyStyle').textContent = `${occ.riskTag}型配置`;
+
+            // 更新職業專屬心法
+            document.getElementById('proOccAdviceTitle').textContent = `${occ.name}專屬進階理財心法`;
+            document.getElementById('proOccAdviceBody').textContent = occ.proAdvice;
+
+            // 4. 繪製 Pro 資產配置甜甜圈圖
+            const allocCtx = document.getElementById('proAllocationChart').getContext('2d');
+            if (proAllocChartInstance) proAllocChartInstance.destroy();
+
+            proAllocChartInstance = new Chart(allocCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['市值/高股息 ETF', '成長型股票', '黃金避險資產', '不動產 / REITs'],
+                    datasets: [{
+                        data: [w.etf, w.stock, w.gold, w.realEstate],
+                        backgroundColor: ['#10b981', '#38bdf8', '#fbbf24', '#a855f7'],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ${ctx.raw}%`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 更新 Pro 配置列表明細
+            const allocList = document.getElementById('proAllocationList');
+            const items = [
+                { name: '市值/高股息 ETF', sub: '0050 / VOO / 00878', pct: w.etf, color: 'bg-emerald-500' },
+                { name: '成長型股票', sub: '產業龍頭 / 科技趨勢股', pct: w.stock, color: 'bg-sky-400' },
+                { name: '黃金避險資產', sub: '黃金存摺 / GLD ETF', pct: w.gold, color: 'bg-amber-400' },
+                { name: '不動產 / REITs', sub: '房貸頭期規劃 / 收租 REITs', pct: w.realEstate, color: 'bg-purple-500' }
+            ];
+            allocList.innerHTML = items.map(item => `
+                <div class="flex items-center justify-between bg-slate-900/50 px-3.5 py-2.5 rounded-xl border border-slate-700/60">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full ${item.color} flex-shrink-0"></span>
+                        <div>
+                            <div class="font-bold text-white text-xs sm:text-sm">${item.name}</div>
+                            <div class="text-[11px] text-slate-400">${item.sub}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-extrabold text-white">${item.pct}%</div>
+                        <div class="text-[11px] text-emerald-400">${formatTWD(monthlyNeedCash * (item.pct / 100))}/月</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 5. 繪製複利成長曲線折線圖
+            const growthCtx = document.getElementById('proGrowthChart').getContext('2d');
+            if (proGrowthChartInstance) proGrowthChartInstance.destroy();
+
+            proGrowthChartInstance = new Chart(growthCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Pro 投資組合累積資產',
+                            data: proData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: state.months > 24 ? 0 : 3,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: '單純現金儲蓄 (0%複利)',
+                            data: cashData,
+                            borderColor: '#94a3b8',
+                            borderDash: [6, 6],
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0,
+                            pointRadius: 0,
+                            pointHoverRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: '#cbd5e1', font: { family: '"Noto Sans TC"', size: 12 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${formatTWD(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: { color: '#94a3b8', maxTicksLimit: 7 }
+                        },
+                        y: {
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: (val) => val >= 10000 ? (val / 10000) + '萬' : val
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 5. Pro 鎖定 / 解鎖狀態切換
+        // ==========================================
+        function setProStatus(unlocked) {
+            state.isProUnlocked = unlocked;
+            const overlay = document.getElementById('proPaywallOverlay');
+            const toggleBtn = document.getElementById('navProToggle');
+            const toggleDot = document.getElementById('navProToggleDot');
+            const contentArea = document.getElementById('proContentArea');
+
+            if (unlocked) {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                contentArea.classList.remove('select-none');
+                toggleBtn.setAttribute('aria-checked', 'true');
+                toggleBtn.classList.remove('bg-slate-600');
+                toggleBtn.classList.add('bg-gold-500');
+                toggleDot.classList.remove('translate-x-0');
+                toggleDot.classList.add('translate-x-4');
+            } else {
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                contentArea.classList.add('select-none');
+                toggleBtn.setAttribute('aria-checked', 'false');
+                toggleBtn.classList.remove('bg-gold-500');
+                toggleBtn.classList.add('bg-slate-600');
+                toggleDot.classList.remove('translate-x-4');
+                toggleDot.classList.add('translate-x-0');
+            }
+        }
+
+        // ==========================================
+        // 6. 事件監聽與初始化
+        // ==========================================
+        window.onload = function() {
+            renderOccupationCards();
+            updateAllCalculations();
+
+            // 年薪輸入與拉桿連動
+            const salaryInput = document.getElementById('salaryInput');
+            const salarySlider = document.getElementById('salarySlider');
+
+            salaryInput.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10) || 0;
+                state.annualSalary = Math.max(100000, val);
+                salarySlider.value = Math.min(5000000, Math.max(400000, state.annualSalary));
+                updateAllCalculations();
+            });
+
+            salarySlider.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                state.annualSalary = val;
+                salaryInput.value = val;
+                updateAllCalculations();
+            });
+
+            // 快速年薪按鈕
+            document.querySelectorAll('.quick-salary-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = parseInt(btn.dataset.salary, 10);
+                    state.annualSalary = val;
+                    salaryInput.value = val;
+                    salarySlider.value = Math.min(5000000, val);
+                    updateAllCalculations();
+                });
+            });
+
+            // 快速目標商品按鈕
+            const itemNameInput = document.getElementById('itemNameInput');
+            const itemPriceInput = document.getElementById('itemPriceInput');
+            const timeframeSelect = document.getElementById('timeframeSelect');
+
+            document.querySelectorAll('.quick-item-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.itemName = btn.dataset.item;
+                    state.itemPrice = parseInt(btn.dataset.price, 10);
+                    state.months = parseInt(btn.dataset.months, 10);
+                    itemNameInput.value = state.itemName;
+                    itemPriceInput.value = state.itemPrice;
+                    timeframeSelect.value = state.months;
+                    updateAllCalculations();
+                });
+            });
+
+            itemNameInput.addEventListener('input', (e) => {
+                state.itemName = e.target.value;
+                updateAllCalculations();
+            });
+
+            itemPriceInput.addEventListener('input', (e) => {
+                state.itemPrice = Math.max(1000, parseInt(e.target.value, 10) || 0);
+                updateAllCalculations();
+            });
+
+            timeframeSelect.addEventListener('change', (e) => {
+                state.months = parseInt(e.target.value, 10);
+                updateAllCalculations();
+            });
+
+            // 生成按鈕 -> 重新計算並平滑滾動至診斷區
+            document.getElementById('calculateBtn').addEventListener('click', () => {
+                updateAllCalculations();
+                document.getElementById('diagnosis').scrollIntoView({ behavior: 'smooth' });
+                showToast('已為您更新專屬理財與資產分配策略！');
+            });
+
+            // Pro 預覽切換鈕 (Navbar & Paywall)
+            document.getElementById('navProToggle').addEventListener('click', () => {
+                setProStatus(!state.isProUnlocked);
+                showToast(state.isProUnlocked ? '已開啟 Pro 尊榮預覽模式！' : '已切換回免費版預覽模式');
+            });
+
+            document.getElementById('unlockProPreviewBtn').addEventListener('click', () => {
+                setProStatus(true);
+                showToast('已解鎖 Pro 增值資產配置策略！');
+            });
+
+            // 模擬升級視窗控制
+            const modal = document.getElementById('upgradeModal');
+            const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+            const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+
+            document.getElementById('openUpgradeModalBtn').addEventListener('click', openModal);
+            document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+            document.getElementById('confirmMockProBtn').addEventListener('click', () => {
+                closeModal();
+                setProStatus(true);
+                document.getElementById('pro-strategy').scrollIntoView({ behavior: 'smooth' });
+                showToast('模擬升級成功！已為您解鎖所有 Pro 增值圖表。');
+            });
+        };
+    </script>
+</body>
+</html>
